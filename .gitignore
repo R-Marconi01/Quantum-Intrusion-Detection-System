@@ -1,0 +1,29 @@
+# ambienti virtuali
+.venv/
+venv/
+env/
+
+# cache Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# dataset grezzi (da scaricare a mano, vedi README) -- non versionare
+data/raw/cicids2017/
+data/raw/darknet/
+data/raw/malmem/
+*.parquet
+
+# risultati generati (opzionale: commentare per versionarli)
+results/*.csv
+results/*.tex
+results/*.json
+results/figures/
+
+# archivi
+*.zip
+
+# sistema
+.DS_Store
+.ipynb_checkpoints/
