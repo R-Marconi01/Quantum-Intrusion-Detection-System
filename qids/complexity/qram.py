@@ -18,7 +18,7 @@ Questo modulo non rifa' la resource estimation di Di Matteo et al.: si limita a
 estrapolare quei punti di ancoraggio con le leggi di scala del circuito
 Bucket-Brigade (qubit e T-count ~ O(2^b) nel numero b di bit di indirizzo,
 profondita' ~ O(b)). E' un'approssimazione, e come tale va intesa: e' comunque
-sufficiente per l'analisi di sensibilita' del "vantaggio effettivo".
+sufficiente per l'analisi di sensibilita' del "vantaggio effettivo" svolta in E7.
 """
 
 import numpy as np

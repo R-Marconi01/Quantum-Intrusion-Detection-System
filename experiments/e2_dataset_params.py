@@ -2,7 +2,7 @@
 
 Misura mu(X), la norma spettrale, sigma_min, il condizionamento effettivo e,
 per una griglia di target di varianza p, il numero di componenti k e la soglia
-theta, cioe' i parametri da cui dipendono i tempi di esecuzione quantistici.
+theta. Questi parametri alimentano E6 (superfici di running time).
 
 Uso:
     python -m experiments.e2_dataset_params --dataset kddcup99

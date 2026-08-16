@@ -45,6 +45,54 @@ EXPERIMENTS = {
         "alpha_grid": ALPHA_GRID,
         "use_minor": True,
     },
+    # ---------------------------------------------------------------- E4
+    # PCC vs Ensemble PCC su CIC-IDS2017 (DDoS) (Tabella 4, Sez. 5.4)
+    "E4_cicids_ensemble": {
+        "dataset": "cicids2017_ddos",
+        "n_train": 5000,
+        "p": 0.70,
+        "eps_theta": 1.0,
+        "eta": 0.1,
+        "eps": 1.0,
+        "delta": 0.1,
+        "gamma": "1/d",
+        "theta_min": 0.20 ** 0.5,
+        "alpha_grid": ALPHA_GRID,
+        "use_minor": True,
+    },
+    # ---------------------------------------------------------------- E5
+    # Reconstruction loss su CIC-IDS2017 (Tabella 5, Sez. 5.5)
+    "E5_cicids_reconstruction": {
+        "dataset": "cicids2017_full",
+        "n_train": 50_000,
+        "eps_theta": 0.3,
+        "eps": 0.3,
+        "eta": 0.00075,
+        "gamma": "1/d",
+        "threshold": 0.425,
+        "n_quantiles": 751,
+        "delta_grid": [0.01, 0.1, 0.9, 2.0],
+        "sample_factor": 0.01,   # euristica s/100 (Appendice C)
+        # nota: il paper cita 12 componenti (94.88%) e poi 32 (99.75%);
+        # l'incoerenza e' verificata in E5 (vedi discussione Sez. 6 tesi)
+        "n_components_hint": 12,
+        "p_hint": 0.9975,
+    },
+    # ---------------------------------------------------------------- E6
+    # Reconstruction loss su DARKNET (Tabella 6, Sez. 5.6)
+    "E6_darknet_reconstruction": {
+        "dataset": "darknet",
+        "n_train": 50_000,
+        "eps_theta": 0.35,
+        "eps": 0.35,
+        "eta": 0.0011,
+        "p": 0.9965,
+        "threshold": 0.443,
+        # prima riga = euristica 'h' (delta=0.01 con s/100), poi degrado; il
+        # delta minimo e' il working point su cui si tara la soglia (Tab. 6)
+        "delta_grid": [0.01, 0.9, 2.0],
+        "sample_factor": 0.01,
+    },
     # ---------------------------------------------------------------- E1
     # Tomografia: bound teorico vs simulazione (Appendice C, Fig. C.6/C.7)
     "E1_tomography": {
@@ -52,5 +100,17 @@ EXPERIMENTS = {
         "delta_target": 0.03,
         "n_repeats": 1000,
         "n_meas_hist": 20_861,  # misure per l'istogramma (Fig. C.7)
+    },
+    # ---------------------------------------------------------------- E8
+    # Clustering q-PCA + q-means, indice CH (Appendice E, Fig. E.8)
+    "E8_clustering": {
+        "dataset": "kddcup99",
+        "p": 0.6,
+        "eps_theta": 5.0,
+        "eps": 5.0,
+        "eta": 0.1,
+        "delta_pca": 0.1,
+        "delta_qmeans": 0.0005,
+        "n_clusters_grid": list(range(10, 101, 10)),
     },
 }

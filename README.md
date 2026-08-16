@@ -47,16 +47,13 @@ qids/
 │   │   └── qram.py             #   resource estimation QRAM
 │   ├── data/loaders.py         # KDD99, CIC-IDS2017, DARKNET, MalMem2022
 │   └── utils/                  # config (parametri del paper), I/O, seeding
-├── experiments/                # uno script per esperimento
+├── experiments/                # E0…E8 (uno script per esperimento)
 ├── tests/                      # test unitari (verificano i bound dei teoremi)
 ├── data/raw/                   # dataset grezzi (vedi data/raw/README.md)
 ├── results/                    # CSV + LaTeX + figure generati
 ├── requirements.txt
 └── pyproject.toml
 ```
-
-I moduli `qsim`, `models` e `complexity` sono coperti dai test unitari, che ne
-verificano il rispetto dei bound dei teoremi.
 
 ---
 
@@ -144,14 +141,12 @@ Con il **Prompt dei comandi (cmd.exe)** l'unica differenza è l'attivazione:
 
 ## Dataset
 
-Gli esperimenti attualmente inclusi (E0–E3b) usano solo **KDDCUP99** e, per la
-versione reale di E1, la prima componente principale di **CIC-MalMem-2022**.
-
 | Dataset | Serve per | Come ottenerlo |
 |---|---|---|
-| KDDCUP99 | E0, E2, E3, E3b | **automatico** via scikit-learn (nessun download) |
+| KDDCUP99 | E0, E2, E3, E3b, E6, E8 | **automatico** via scikit-learn (nessun download) |
 | CIC-MalMem-2022 | E1 (versione reale) | download manuale, oppure usa `--synthetic` |
-| CIC-IDS2017 / CIC-Darknet2020 | opzionali (`--dataset` di E0/E2) | download manuale |
+| CIC-IDS2017 | E4, E5 (`--dataset cicids`) | download manuale |
+| CIC-Darknet2020 | E5 (`--dataset darknet`) | download manuale |
 
 Se un esperimento non trova i dati che gli servono, viene saltato con un
 avviso e non fa fallire l'intera esecuzione. I loader accettano indifferentemente
@@ -166,15 +161,14 @@ mano.
 
 ### Percorsi attesi
 
-Ogni dataset scaricato a mano va messo nella sua cartella dentro `data/raw/`. I
-nomi dei file non contano: i loader cercano tutti i `.csv`/`.parquet` nella
-cartella.
+Ogni dataset va messo nella sua cartella dentro `data/raw/`. I nomi dei file
+non contano: i loader cercano tutti i `.csv`/`.parquet` nella cartella.
 
 ```
 data/raw/
-├── malmem/        <- Obfuscated-MalMem2022.csv  (CIC-MalMem-2022, per E1 reale)
-├── cicids2017/    <- gli 8 CSV "MachineLearningCVE" di CIC-IDS2017 (opzionale)
-└── darknet/       <- Darknet.csv  (CIC-Darknet2020, opzionale)
+├── cicids2017/     <- gli 8 CSV "MachineLearningCVE" di CIC-IDS2017
+├── darknet/        <- Darknet.csv  (CIC-Darknet2020)
+└── malmem/         <- Obfuscated-MalMem2022.csv  (CIC-MalMem-2022)
 ```
 
 ### Via 1 (consigliata): mirror su Kaggle con la CLI `kaggle`
@@ -219,23 +213,23 @@ Preparazione, da fare una volta sola:
 ```bash
 cd /percorso/della/tesi/qids
 
-# CIC-MalMem-2022 -> data/raw/malmem/  (per E1 con dati reali)
-kaggle datasets download -d dhoogla/cicmalmem2022 -p data/raw/malmem --unzip
-
-# (opzionali, per l'uso --dataset di E0/E2)
 # CIC-IDS2017 (8 CSV originali) -> data/raw/cicids2017/
 kaggle datasets download -d chethuhn/network-intrusion-dataset -p data/raw/cicids2017 --unzip
+
 # CIC-Darknet2020 -> data/raw/darknet/
 kaggle datasets download -d dhoogla/cicdarknet2020 -p data/raw/darknet --unzip
+
+# CIC-MalMem-2022 -> data/raw/malmem/  (solo per E1 con dati reali)
+kaggle datasets download -d dhoogla/cicmalmem2022 -p data/raw/malmem --unzip
 ```
 
 **Windows (PowerShell)** — identico, con i percorsi in stile Windows:
 
 ```powershell
 cd C:\percorso\della\tesi\qids
-kaggle datasets download -d dhoogla/cicmalmem2022 -p data\raw\malmem --unzip
 kaggle datasets download -d chethuhn/network-intrusion-dataset -p data\raw\cicids2017 --unzip
 kaggle datasets download -d dhoogla/cicdarknet2020 -p data\raw\darknet --unzip
+kaggle datasets download -d dhoogla/cicmalmem2022 -p data\raw\malmem --unzip
 ```
 
 > I mirror `dhoogla/*` sono in formato `.parquet` e già ripuliti, e i loader li
@@ -248,24 +242,45 @@ I portali ufficiali chiedono di compilare un breve form prima del download,
 quindi non si possono scaricare direttamente con `wget` o `curl`. I passaggi
 sono questi:
 
-1. **CIC-MalMem-2022** — <https://www.unb.ca/cic/datasets/malmem-2022.html>
-   Scarica `Obfuscated-MalMem2022.csv` e mettilo in `data/raw/malmem/`.
-2. **CIC-IDS2017** (opzionale) — <https://www.unb.ca/cic/datasets/ids-2017.html>
+1. **CIC-IDS2017** — <https://www.unb.ca/cic/datasets/ids-2017.html>
    Scarica l'archivio `MachineLearningCSV.zip` (cartella *MachineLearningCVE*,
    8 file), scompattalo e copia gli 8 `.csv` in `data/raw/cicids2017/`.
-3. **CIC-Darknet2020** (opzionale) — <https://www.unb.ca/cic/datasets/darknet2020.html>
+2. **CIC-Darknet2020** — <https://www.unb.ca/cic/datasets/darknet2020.html>
    Scarica `Darknet.csv` e mettilo in `data/raw/darknet/`.
+3. **CIC-MalMem-2022** — <https://www.unb.ca/cic/datasets/malmem-2022.html>
+   Scarica `Obfuscated-MalMem2022.csv` e mettilo in `data/raw/malmem/`.
+
+Esempio di posizionamento dopo il download nella cartella `~/Downloads`
+(macOS/Linux):
+
+```bash
+mkdir -p data/raw/cicids2017 data/raw/darknet data/raw/malmem
+unzip ~/Downloads/MachineLearningCSV.zip -d /tmp/cicids
+cp /tmp/cicids/MachineLearningCVE/*.csv data/raw/cicids2017/
+cp ~/Downloads/Darknet.csv               data/raw/darknet/
+cp ~/Downloads/Obfuscated-MalMem2022.csv data/raw/malmem/
+```
+
+Windows (PowerShell):
+
+```powershell
+mkdir data\raw\cicids2017, data\raw\darknet, data\raw\malmem
+Expand-Archive $env:USERPROFILE\Downloads\MachineLearningCSV.zip -DestinationPath $env:TEMP\cicids
+copy $env:TEMP\cicids\MachineLearningCVE\*.csv data\raw\cicids2017\
+copy $env:USERPROFILE\Downloads\Darknet.csv               data\raw\darknet\
+copy $env:USERPROFILE\Downloads\Obfuscated-MalMem2022.csv data\raw\malmem\
+```
 
 ### Verifica del posizionamento
 
 ```bash
 python -c "from qids.data.loaders import list_tables, DATA_DIR; \
 [print(d.name, '->', [f.name for f in list_tables(DATA_DIR/d.name)]) \
- for d in [DATA_DIR/'malmem', DATA_DIR/'cicids2017', DATA_DIR/'darknet'] if d.exists()]"
+ for d in [DATA_DIR/'cicids2017', DATA_DIR/'darknet', DATA_DIR/'malmem'] if d.exists()]"
 ```
 
-Se il comando stampa i file per la cartella `malmem`, allora E1 troverà il
-vettore reale di CIC-MalMem-2022 senza problemi.
+Se il comando stampa i file per ciascuna cartella, allora gli esperimenti E4 ed
+E5 li troveranno senza problemi.
 
 ---
 
@@ -276,20 +291,29 @@ Ogni esperimento è uno script che si lancia come modulo Python. I risultati
 `results/`.
 
 ```bash
-# tomografia: bound teorico vs simulazione (E1, sempre eseguibile con --synthetic)
-python -m experiments.e1_tomography --synthetic
+# esperimenti sempre eseguibili (nessun dataset da scaricare)
+python -m experiments.e1_tomography --synthetic   # tomografia: bound vs simulazione
+python -m experiments.e1b_heuristic_scaling        # generalizzazione euristica ×100 (originale)
+python -m experiments.e7_qram_resources            # resource estimation QRAM + vantaggio effettivo
 
 # esperimenti su KDDCUP99 (scaricato in automatico)
-python -m experiments.e0_baseline --dataset kddcup99   # baseline + parametri (E0)
-python -m experiments.e2_dataset_params --dataset kddcup99   # μ(X), θ, k al variare di p (E2)
-python -m experiments.e3_pcc_kdd                   # Tabella 3 (PCC major-only, E3)
-python -m experiments.e3_pcc_kdd --minor           # Tabella C.7 (major+minor, E3b)
+python -m experiments.e0_baseline --dataset kddcup99
+python -m experiments.e2_dataset_params --dataset kddcup99
+python -m experiments.e3_pcc_kdd                   # Tabella 3 (PCC major-only)
+python -m experiments.e3_pcc_kdd --minor           # Tabella C.7 (major+minor)
 python -m experiments.e3_pcc_kdd --repeats 20      # con media ± deviazione standard
+python -m experiments.e6_runtime_surfaces --dataset kddcup99   # Fig. 4a + crossover
+python -m experiments.e8_clustering                # Fig. E.8 (q-PCA + q-means)
+
+# esperimenti che richiedono i dataset scaricati
+python -m experiments.e4_ensemble_cicids           # Tabella 4 (PCC vs Ensemble)
+python -m experiments.e5_reconstruction --dataset cicids    # Tabella 5
+python -m experiments.e5_reconstruction --dataset darknet   # Tabella 6
 
 # runner unico
-python -m experiments.run_all                      # solo E1 (sempre ok)
-python -m experiments.run_all --all                # E0–E3b (KDDCUP99 è automatico)
-python -m experiments.run_all --only E1 E3
+python -m experiments.run_all                      # solo E1/E1b/E7 (sempre ok)
+python -m experiments.run_all --all                # tutti (richiede i dataset)
+python -m experiments.run_all --only E1 E3 E7
 ```
 
 Su Windows i comandi restano identici: `python -m` funziona allo stesso modo in
@@ -301,9 +325,15 @@ PowerShell e in cmd, purché l'ambiente virtuale sia attivo.
 |---|---|---|---|
 | E0 | Baseline classica + parametri | §5.2–5.3, Tab. 2 | sanity check, μ(X), ‖X‖, σ_min |
 | E1 | Tomografia: bound vs simulazione | App. C, Fig. C.6–C.7 | curva N-errore, istogramma errore |
+| E1b | **Generalizzazione euristica ×100** (originale) | §5.6 | C empirico vs d, δ |
 | E2 | Parametri di runtime del dataset | §4.1.2, Tab. 2 | μ(X), θ, k al variare di p |
 | E3 | PCC su KDDCUP99, major only | Tab. 3 | c vs q su recall/prec/F1/acc |
 | E3b | PCC major+minor | Tab. C.7 | idem, con θ_min = √0.20 |
+| E4 | PCC vs Ensemble PCC | Tab. 4 | q1 vs q2 su CIC-IDS2017 |
+| E5 | Reconstruction loss, sweep δ | Tab. 5 e 6 | degrado precisione al crescere di δ |
+| E6 | Superfici running time + crossover | Fig. 4/5 | n\* classico vs quantistico |
+| E7 | Resource estimation QRAM | §5.8 | latenza, qubit, vantaggio effettivo |
+| E8 | q-PCA + q-means, indice CH | App. E, Fig. E.8 | CH classico vs quantistico |
 
 ---
 
@@ -334,15 +364,29 @@ pytest tests/test_qpca.py -q # solo un modulo
 
 ## Estensioni rispetto al paper
 
-Oltre alla riproduzione degli esperimenti inclusi, l'esperimento E3 aggiunge
-un'analisi che nel paper non compare:
+Oltre alla riproduzione ho aggiunto alcune analisi che nel paper non compaiono.
 
-* **Varianza fra run** (opzione `--repeats N` in E3): riporto media e
-  deviazione standard delle metriche quantistiche, che nel paper sono invece
-  dei valori singoli. È utile perché in diverse configurazioni il modello
-  quantistico risulta leggermente migliore di quello classico solo per effetto
-  del seed (una debole regolarizzazione), e riportare la variabilità evita di
-  scambiare questo per un vantaggio reale.
+1. **Varianza fra run** (opzione `--repeats N` in E3/E4/E5): riporto media e
+   deviazione standard delle metriche quantistiche, che nel paper sono invece
+   dei valori singoli.
+2. **Generalizzazione dell'euristica ×100** (E1b): mostro che il fattore di
+   risparmio campioni dipende da δ e non è una costante, quindi non si può
+   trasferire da un dataset all'altro con leggerezza.
+   Un dettaglio da tenere presente: E1 ed E1b misurano il `saving_factor` in due
+   modi diversi, e i due numeri non vanno confrontati direttamente. E1 fissa un
+   solo N (calibrato per δ=0.03) e stima su molti run la frazione di casi entro
+   il target; E1b invece fa uno sweep su N e prende il primo N il cui errore
+   medio scende sotto δ. Se nella tesi li si mette a confronto conviene
+   dichiarare la differenza di metodo, altrimenti la discrepanza (per esempio
+   ~550× contro ~290× per d=55 e δ=0.03) sembra una contraddizione.
+3. **Verifica di un'incoerenza del paper** (E5): la §5.5 cita prima "12
+   componenti, 94.88%" e poi "32 componenti, 99.75%". E5 stampa quante
+   componenti servono per ciascun target di varianza e documenta con quale
+   configurazione si riproduce la Tabella 5.
+4. **Vantaggio effettivo contro vantaggio asintotico** (E6/E7): oltre alla query
+   complexity, converto il costo in tempo di parete usando la latenza della QRAM
+   (1.07 ms, §5.8) contro il ~1 ns di un accesso alla RAM. In questo modo il
+   crossover si sposta di molti ordini di grandezza.
 
 ## Scelte metodologiche
 
@@ -355,7 +399,27 @@ nel codice le scelte fatte, così da poterle motivare in sede di discussione.
   agli autovalori da λ_i = σ_i²/(n−1); la condizione corretta diventa quindi
   σ_i < θ·√(n−1), implementata in `experiments/common.theta_min_to_sigma_scale`.
   Senza questa conversione θ_min = √0.20 non seleziona nessuna componente minore
-  sui dati standardizzati e la recall di PCC crolla (è il caso di E3b).
+  sui dati standardizzati, la recall di PCC ed Ensemble crolla, ed era proprio
+  questo il bug che rendeva E4 degenere.
+* **Soglia della reconstruction loss (E5/E6).** La soglia t del modello
+  quantistico viene tarata una volta sola sui suoi score di validation, al δ di
+  riferimento (il working point in cui q eguaglia c), e poi tenuta fissa lungo
+  tutto lo sweep di δ. Riusare per il modello quantistico la soglia calibrata su
+  quello classico, quando i due score vivono su scale diverse, fa collassare il
+  modello sul comportamento "segnala tutto come attacco" (recall del 100% e
+  precision pari alla frazione di anomalie). E5 stampa anche una diagnostica di
+  separabilità che segnala quando il problema sta nei dati o nelle label.
+* **Fattore costante del crossover (E6).** Le formule di complessità pongono
+  tutte le costanti a 1. Il nostro n\* grezzo (~1.6·10⁶ a d=50) risulta più
+  basso del ~4·10⁶ del paper: la differenza è un fattore costante di circa 2.5
+  sul lato quantistico, dovuto alle costanti nascoste nelle O-tilde di
+  tomografia, phase e amplitude estimation (con median boosting), e non a un
+  errore di scala. Il valore è riportato esplicitamente nell'output: la tabella
+  `results/e6_<dataset>_crossover.csv` contiene le colonne `q_const_calib`
+  (=2.5) e `n_star_query_calibrated` (≈4.2·10⁶ a d=50, allineato al paper), e il
+  JSON riporta l'intera analisi di sensibilità in `const_sensitivity`. Così
+  l'affermazione "un fattore costante ~2.5 riallinea n\*" è sostenuta dai dati e
+  non solo dal testo.
 * **Interpretazione di E1 (tomografia).** Il Teorema B.4 garantisce l'errore con
   probabilità ≥ 1−1/poly(d) al numero di misure teorico N = 36 d log d/δ². In E1
   sotto-campioniamo di proposito (N ridotto di circa R volte, con R stampato a
@@ -364,6 +428,11 @@ nel codice le scelte fatte, così da poterle motivare in sede di discussione.
   resta sotto il target nell'X% dei run", e non come "la subroutine fallisce nel
   (100−X)% dei casi": al numero di misure teorico il bound è rispettato. E1
   stampa entrambe le informazioni, per evitare l'equivoco.
+* **Incoerenza 12 contro 32 componenti (§5.5).** La diagnostica di E5 conferma
+  che su CIC-IDS con k=12 si ha p≈97.8% (non 94.88%) e che per arrivare a 32
+  componenti serve p≈99.86%: le due cifre del paper descrivono quindi
+  configurazioni diverse. La tabella `e5_cicids_component_diag` riporta il
+  calcolo per esteso.
 
 ## Note e limiti
 

@@ -1,13 +1,12 @@
 # Dataset grezzi
 
-**KDDCUP99** e la modalità sintetica di **E1** non richiedono nulla: KDD è
-scaricato in automatico da scikit-learn.
+**KDDCUP99** (E0/E2/E3/E6/E8) e la modalità sintetica di **E1** non richiedono
+nulla: KDD è scaricato in automatico da scikit-learn.
 
-Per E1 con dati reali (CIC-MalMem-2022) e per l'uso opzionale di CIC-IDS2017 e
-CIC-Darknet2020 servono i dataset qui sotto. I loader leggono sia `.csv` sia
-`.parquet`; i nomi dei file non contano, conta la cartella. Istruzioni complete
-(CLI Kaggle e download manuale, per macOS/Linux e Windows) nel README
-principale, sezione **Dataset**.
+Per E4/E5 e per E1 con dati reali servono i dataset qui sotto. I loader
+leggono sia `.csv` sia `.parquet`; i nomi dei file non contano, conta la
+cartella. Istruzioni complete (CLI Kaggle e download manuale, per macOS/Linux
+e Windows) nel README principale, sezione **Dataset**.
 
 ## Percorsi attesi
 
